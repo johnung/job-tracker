@@ -10,7 +10,12 @@ from app.deps import CurrentUser
 from app.models import Application, Event, User
 from app.models.application import ApplicationStage
 from app.models.event import EventKind
-from app.schemas.application import ApplicationCreate, ApplicationDetail, ApplicationOut
+from app.schemas.application import (
+    ApplicationCreate,
+    ApplicationDetail,
+    ApplicationOut,
+    ApplicationUpdate,
+)
 
 router = APIRouter(prefix="/applications", tags=["applications"])
 
@@ -75,3 +80,19 @@ def get_application(
     application_id: int, user: CurrentUser, db: Annotated[Session, Depends(get_db)]
 ):
     return get_owned_application(db, application_id, user)
+
+
+@router.patch("/{application_id}", response_model=ApplicationOut)
+def patch_application(
+    application_id: int,
+    user: CurrentUser,
+    db: Annotated[Session, Depends(get_db)],
+    body: ApplicationUpdate,
+):
+    application = get_owned_application(db, application_id, user)
+    updates = body.model_dump(exclude_unset=True)
+    for key, value in updates.items():
+        setattr(application, key, value)
+    db.commit()
+    db.refresh(application)
+    return application

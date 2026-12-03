@@ -202,3 +202,19 @@ def test_get_application_with_missing_id_returns_404(client, make_user, auth_hea
     response = client.get("/applications/-1", headers=auth_headers(user))
     assert response.status_code == 404
     assert response.json()["detail"] == "Application not found"
+
+
+def test_patch_updates_sent_field_and_keeps_others(
+    client, make_user, auth_headers, make_application
+):
+    user = make_user()
+    application = make_application(user, company="Acme", role="Software Engineer")
+    response = client.patch(
+        f"/applications/{application.id}",
+        headers=auth_headers(user),
+        json={"company": "Acme2"},
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["company"] == "Acme2"
+    assert body["role"] == "Software Engineer"
