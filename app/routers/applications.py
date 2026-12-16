@@ -92,6 +92,10 @@ def patch_application(
     application = get_owned_application(db, application_id, user)
     updates = body.model_dump(exclude_unset=True)
     for key, value in updates.items():
+        if key == "stage" and value != application.stage:
+            application.events.append(
+                stage_change_event(application.stage, value, date.today())
+            )
         setattr(application, key, value)
     db.commit()
     db.refresh(application)

@@ -218,3 +218,45 @@ def test_patch_updates_sent_field_and_keeps_others(
     body = response.json()
     assert body["company"] == "Acme2"
     assert body["role"] == "Software Engineer"
+
+
+def test_patch_stage_change_creates_event(
+    client, make_user, auth_headers, make_application, db_session
+):
+    user = make_user()
+    application = make_application(user, company="Acme", stage="applied")
+    response = client.patch(
+        f"/applications/{application.id}",
+        headers=auth_headers(user),
+        json={"stage": "screen"},
+    )
+    assert response.status_code == 200
+    body = response.json()
+
+    events = db_session.scalars(
+        select(Event).where(Event.application_id == body["id"])
+    ).all()
+    assert len(events) == 1
+    event = events[0]
+    assert event.kind == EventKind.STAGE_CHANGE
+    assert event.body == "applied -> screen"
+    assert event.occurred_on == date.today()
+
+
+def test_patch_stage_duplicate_creates_no_event(
+    client, make_user, auth_headers, make_application, db_session
+):
+    user = make_user()
+    application = make_application(user, company="Acme", stage="applied")
+    response = client.patch(
+        f"/applications/{application.id}",
+        headers=auth_headers(user),
+        json={"stage": "applied"},
+    )
+    assert response.status_code == 200
+    body = response.json()
+
+    events = db_session.scalars(
+        select(Event).where(Event.application_id == body["id"])
+    ).all()
+    assert len(events) == 0
