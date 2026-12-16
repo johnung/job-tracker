@@ -275,3 +275,71 @@ def test_patch_null_required_field_returns_422(
         json={field: None},
     )
     assert response.status_code == 422
+
+
+def test_patch_with_missing_id_returns_404(client, make_user, auth_headers):
+    user = make_user()
+    response = client.patch(
+        "/applications/-1", headers=auth_headers(user), json={"company": "Acme2"}
+    )
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Application not found"
+
+
+def test_patch_another_user_returns_404_and_keeps_application(
+    client, make_user, auth_headers, make_application, db_session
+):
+    user = make_user()
+    other_user = make_user(email="other@email.com")
+    other_app = make_application(other_user, company="Other")
+
+    response = client.patch(
+        f"/applications/{other_app.id}",
+        headers=auth_headers(user),
+        json={"company": "Hacked"},
+    )
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Application not found"
+    db_session.refresh(other_app)
+    assert other_app.company == "Other"
+
+
+def test_patch_without_token_returns_401(client, make_user, make_application):
+    application = make_application(make_user())
+    response = client.patch(
+        f"/applications/{application.id}", json={"company": "Acme2"}
+    )
+    assert response.status_code == 401
+
+
+def test_patch_no_stage_no_event(
+    client, make_user, auth_headers, make_application, db_session
+):
+    user = make_user()
+    application = make_application(user, company="Acme", stage="applied")
+    response = client.patch(
+        f"/applications/{application.id}",
+        headers=auth_headers(user),
+        json={"company": "Acme2"},
+    )
+    assert response.status_code == 200
+    body = response.json()
+
+    events = db_session.scalars(
+        select(Event).where(Event.application_id == body["id"])
+    ).all()
+    assert len(events) == 0
+
+
+def test_patch_invalid_stage_change_returns_422(
+    client, make_user, auth_headers, make_application
+):
+    user = make_user()
+    application = make_application(user, company="Acme", stage="applied")
+    response = client.patch(
+        f"/applications/{application.id}",
+        headers=auth_headers(user),
+        json={"stage": "banana"},
+    )
+    assert response.status_code == 422
