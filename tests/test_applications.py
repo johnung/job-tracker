@@ -3,7 +3,7 @@ from datetime import UTC, date, datetime
 import pytest
 from sqlalchemy import select
 
-from app.models import Contact, Event
+from app.models import Application, Contact, Event
 from app.models.application import ApplicationStage
 from app.models.event import EventKind
 
@@ -244,7 +244,7 @@ def test_patch_stage_change_creates_event(
     assert event.occurred_on == date.today()
 
 
-def test_patch_stage_duplicate_creates_no_event(
+def test_patch_same_stage_creates_no_event(
     client, make_user, auth_headers, make_application, db_session
 ):
     user = make_user()
@@ -313,11 +313,11 @@ def test_patch_without_token_returns_401(client, make_user, make_application):
     assert response.status_code == 401
 
 
-def test_patch_no_stage_no_event(
+def test_patch_without_stage_creates_no_event(
     client, make_user, auth_headers, make_application, db_session
 ):
     user = make_user()
-    application = make_application(user, company="Acme", stage="applied")
+    application = make_application(user, company="Acme")
     response = client.patch(
         f"/applications/{application.id}",
         headers=auth_headers(user),
@@ -332,14 +332,83 @@ def test_patch_no_stage_no_event(
     assert len(events) == 0
 
 
-def test_patch_invalid_stage_change_returns_422(
+def test_patch_invalid_stage_returns_422(
     client, make_user, auth_headers, make_application
 ):
     user = make_user()
-    application = make_application(user, company="Acme", stage="applied")
+    application = make_application(user, company="Acme")
     response = client.patch(
         f"/applications/{application.id}",
         headers=auth_headers(user),
         json={"stage": "banana"},
     )
     assert response.status_code == 422
+
+
+def test_delete_own_application_returns_204(
+    client, make_user, auth_headers, make_application, db_session
+):
+    user = make_user()
+    application = make_application(user, company="Acme")
+    application_id = application.id
+    response = client.delete(
+        f"/applications/{application_id}", headers=auth_headers(user)
+    )
+    assert response.status_code == 204
+    assert db_session.get(Application, application_id) is None
+
+
+def test_delete_application_deletes_contacts_and_events(
+    client, make_user, auth_headers, make_application, db_session
+):
+    user = make_user()
+    application = make_application(user, company="Acme")
+    contact = Contact(name="Jane Recruiter")
+    event = Event(kind=EventKind.INTERVIEW)
+
+    application.contacts.append(contact)
+    application.events.append(event)
+    db_session.commit()
+
+    application_id = application.id
+    contact_id = contact.id
+    event_id = event.id
+    response = client.delete(
+        f"/applications/{application_id}", headers=auth_headers(user)
+    )
+    assert response.status_code == 204
+    assert db_session.get(Application, application_id) is None
+    assert db_session.get(Contact, contact_id) is None
+    assert db_session.get(Event, event_id) is None
+
+
+def test_delete_with_missing_id_returns_404(client, make_user, auth_headers):
+    user = make_user()
+    response = client.delete("/applications/-1", headers=auth_headers(user))
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Application not found"
+
+
+def test_delete_another_user_returns_404_and_keeps_application(
+    client, make_user, auth_headers, make_application, db_session
+):
+    user = make_user()
+    other_user = make_user(email="other@email.com")
+    other_app_id = make_application(other_user).id
+
+    response = client.delete(
+        f"/applications/{other_app_id}", headers=auth_headers(user)
+    )
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Application not found"
+    assert db_session.get(Application, other_app_id) is not None
+
+
+def test_delete_without_token_returns_401_and_keeps_application(
+    client, make_user, make_application, db_session
+):
+    application_id = make_application(make_user()).id
+    response = client.delete(f"/applications/{application_id}")
+    assert response.status_code == 401
+    assert db_session.get(Application, application_id) is not None

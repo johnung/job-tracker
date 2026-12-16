@@ -100,3 +100,15 @@ def patch_application(
     db.commit()
     db.refresh(application)
     return application
+
+
+@router.delete("/{application_id}", status_code=204)
+def delete_application(
+    application_id: int,
+    user: CurrentUser,
+    db: Annotated[Session, Depends(get_db)],
+):
+    application = get_owned_application(db, application_id, user)
+
+    db.delete(application)
+    db.commit()

@@ -10,7 +10,7 @@ It's a working tool for my job search and my hands-on project for production Pyt
 ## What it does
 
 - **Login with JWT.** Passwords are hashed with Argon2, and every route except login needs a bearer token.
-- **Applications API.** Create, list (with a `?stage=` filter), view, and partially update applications.
+- **Applications API.** Create, list (with a `?stage=` filter), view, partially update, and delete applications. Deleting one also removes its contacts and events.
 - **Automatic audit trail.** Creating an application or changing its stage writes a `stage_change` timeline event, so history lives in its own table, not just in a status field.
 - **Per-user data.** Every query is scoped to the logged-in user; another user's application returns a 404 (covered by tests).
 
@@ -71,8 +71,8 @@ I read every diff before committing; the rule is never to commit code I can't ex
 - [x] FastAPI + Postgres in Docker Compose, Alembic migrations
 - [x] GitHub Actions CI (Ruff + Alembic drift check + pytest)
 - [x] Login with hashed passwords and JWT
-- [x] Create, list, view and update applications, with stage-change events
-- [ ] Delete applications; contacts and events routes
+- [x] Applications CRUD, with stage-change events
+- [ ] Contacts and events routes
 - [ ] Search and a "needs follow-up" filter
 - [ ] Daily follow-up email for applications with no activity in 10+ days
 - [ ] Deploy to AWS (EC2 + RDS)
