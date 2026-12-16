@@ -1,5 +1,6 @@
 from datetime import UTC, date, datetime
 
+import pytest
 from sqlalchemy import select
 
 from app.models import Contact, Event
@@ -260,3 +261,17 @@ def test_patch_stage_duplicate_creates_no_event(
         select(Event).where(Event.application_id == body["id"])
     ).all()
     assert len(events) == 0
+
+
+@pytest.mark.parametrize("field", ["company", "role", "stage"])
+def test_patch_null_required_field_returns_422(
+    client, make_user, auth_headers, make_application, field
+):
+    user = make_user()
+    application = make_application(user)
+    response = client.patch(
+        f"/applications/{application.id}",
+        headers=auth_headers(user),
+        json={field: None},
+    )
+    assert response.status_code == 422

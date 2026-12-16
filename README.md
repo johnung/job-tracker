@@ -61,7 +61,7 @@ On every push, CI runs Ruff (lint and format), applies the migrations, runs `ale
 
 ## How it's built
 
-I write the models, routes and tests myself and use Claude Code for config, boilerplate and review.
+I write the models, routes, queries and main tests myself. I use Claude Code for config, boilerplate, review, and repetitive tests once I've written the first of each kind.
 The working rules live in [CLAUDE.md](CLAUDE.md): scope is locked to the MVP doc, and multi-file changes start with a plan I approve.
 I read every diff before committing; the rule is never to commit code I can't explain.
 

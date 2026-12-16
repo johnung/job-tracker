@@ -21,9 +21,10 @@ class ApplicationCreate(BaseModel):
 
 
 class ApplicationUpdate(BaseModel):
-    company: str | None = Field(default=None, min_length=1, max_length=255)
-    role: str | None = Field(default=None, min_length=1, max_length=255)
-    stage: ApplicationStage | None = None
+    # company, role, stage: optional to send, but can't be null
+    company: str = Field(default=None, min_length=1, max_length=255)
+    role: str = Field(default=None, min_length=1, max_length=255)
+    stage: ApplicationStage = None
     applied_on: date | None = None
     posting_url: str | None = Field(default=None, max_length=2048)
     pay_range: str | None = Field(default=None, max_length=255)
