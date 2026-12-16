@@ -36,6 +36,8 @@ v1 covers the basics of tracking applications, plus one thing a spreadsheet can'
 
 ## v1.5: AI features (after v1 + CI)
 
+**Update (Dec 15, 2026):** the posting analyzer now comes before the follow-up email and web UI. See the revised order in the build plan.
+
 This phase builds hands-on experience with AI-assisted engineering workflows and LLM features in production, applied to a real problem: vetting job postings. It comes before v2 (multi-user sign-up).
 
 **1. Posting analyzer (LLM feature)**
@@ -147,14 +149,15 @@ Four sessions of about 3 hours each. Each one ends with something that runs and 
 - [ ] Contacts and events routes
 - [ ] Tests for each route, including the other-user 404
 
-**Weekend 2, Saturday: search, follow-up, UI**
+**Revised order (Dec 15, 2026): deployed and demoable first**
 
-- [ ] `?q=` search and `?needs_follow_up=true` filter
-- [ ] Follow-up job + SES email + job\_runs + idempotency test
-- [ ] Minimal UI: list, detail, add forms
+Finish the core API above, then:
 
-**Weekend 2, Sunday: ship it**
+1. [ ] Deploy to EC2 + RDS; secrets in environment variables, not the repo
+2. [ ] `?q=` search and `?needs_follow_up=true` filter
+3. [ ] Posting analyzer (v1.5 item 1), moved ahead of the email and UI
+4. [ ] Follow-up job + SES email + job\_runs + idempotency test
+5. [ ] Schedule the daily job; confirm one real email arrives
+6. [ ] Minimal UI: list, detail, add forms (`/docs` is the demo until then)
 
-- [ ] Deploy to EC2 + RDS; secrets in environment variables, not the repo
-- [ ] Schedule the daily job; confirm one real email arrives
-- [ ] README: what it is, architecture sketch, how to run, design decisions
+- [x] README: what it is, how to run, design decisions
