@@ -60,3 +60,15 @@ def patch_contact(
     db.commit()
     db.refresh(contact)
     return contact
+
+
+@router.delete("/contacts/{contact_id}", status_code=204)
+def delete_contact(
+    contact_id: int,
+    user: CurrentUser,
+    db: Annotated[Session, Depends(get_db)],
+):
+    contact = get_owned_contact(db, contact_id=contact_id, user=user)
+
+    db.delete(contact)
+    db.commit()

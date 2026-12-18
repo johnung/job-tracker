@@ -150,3 +150,60 @@ def test_patch_contact_without_token_returns_401(
     db_session.commit()
     response = client.patch(f"/contacts/{contact.id}", json={"title": "Recruiter"})
     assert response.status_code == 401
+
+
+def test_delete_contact_returns_204(
+    client, make_user, make_application, db_session, auth_headers
+):
+    user = make_user()
+    application = make_application(user)
+    contact = Contact(name="Jane Recruiter")
+    application.contacts.append(contact)
+    db_session.commit()
+    contact_id = contact.id
+
+    response = client.delete(f"/contacts/{contact_id}", headers=auth_headers(user))
+
+    assert response.status_code == 204
+    assert db_session.get(Contact, contact_id) is None
+
+
+def test_delete_other_user_contact_returns_404_and_keeps_contact(
+    client, make_user, make_application, db_session, auth_headers
+):
+    user = make_user()
+    other_user = make_user(email="other@email.com")
+    other_contact = Contact(name="Jane Recruiter")
+    other_application = make_application(other_user)
+    other_application.contacts.append(other_contact)
+    db_session.commit()
+    other_contact_id = other_contact.id
+
+    response = client.delete(
+        f"/contacts/{other_contact_id}", headers=auth_headers(user)
+    )
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Contact not found"
+    assert db_session.get(Contact, other_contact_id) is not None
+
+
+def test_delete_contact_with_missing_id_returns_404(client, make_user, auth_headers):
+    user = make_user()
+    response = client.delete("/contacts/-1", headers=auth_headers(user))
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Contact not found"
+
+
+def test_delete_contact_without_token_returns_401_and_keeps_contact(
+    client, make_user, make_application, db_session
+):
+    application = make_application(make_user())
+    contact = Contact(name="Jane Recruiter")
+    application.contacts.append(contact)
+    db_session.commit()
+    contact_id = contact.id
+
+    response = client.delete(f"/contacts/{contact_id}")
+
+    assert response.status_code == 401
+    assert db_session.get(Contact, contact_id) is not None

@@ -11,6 +11,7 @@ It's a working tool for my job search and my hands-on project for production Pyt
 
 - **Login with JWT.** Passwords are hashed with Argon2, and every route except login needs a bearer token.
 - **Applications API.** Create, list (with a `?stage=` filter), view, partially update, and delete applications. Deleting one also removes its contacts and events.
+- **Contacts API.** Add, edit, and delete the people you've talked to for each application.
 - **Automatic audit trail.** Creating an application or changing its stage writes a `stage_change` timeline event, so history lives in its own table, not just in a status field.
 - **Per-user data.** Every query is scoped to the logged-in user; another user's application returns a 404 (covered by tests).
 
