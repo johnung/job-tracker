@@ -75,3 +75,78 @@ def test_create_contact_without_token_returns_401(client, make_user, make_applic
         f"/applications/{application.id}/contacts", json={"name": "Jane Recruiter"}
     )
     assert response.status_code == 401
+
+
+def test_patch_contact_updates_sent_field_and_keeps_others(
+    client, make_user, make_application, db_session, auth_headers
+):
+    user = make_user()
+    application = make_application(user)
+    contact = Contact(name="Jane Recruiter", title="Recruiter")
+    application.contacts.append(contact)
+    db_session.commit()
+
+    response = client.patch(
+        f"/contacts/{contact.id}",
+        json={"title": "Lead Recruiter"},
+        headers=auth_headers(user),
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["title"] == "Lead Recruiter"
+    assert body["name"] == "Jane Recruiter"
+
+
+def test_patch_another_user_returns_404_and_keeps_contact(
+    client, make_user, auth_headers, make_application, db_session
+):
+    user = make_user()
+    other_user = make_user(email="other@email.com")
+    other_application = make_application(other_user)
+    other_contact = Contact(name="Jane Recruiter", title="Other Recruiter")
+    other_application.contacts.append(other_contact)
+    db_session.commit()
+    response = client.patch(
+        f"/contacts/{other_contact.id}",
+        json={"title": "Recruiter"},
+        headers=auth_headers(user),
+    )
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Contact not found"
+
+    db_session.refresh(other_contact)
+    assert other_contact.title == "Other Recruiter"
+
+
+def test_patch_null_required_name_returns_422(
+    client, make_user, make_application, auth_headers, db_session
+):
+    user = make_user()
+    application = make_application(user)
+    contact = Contact(name="Jane Recruiter")
+    application.contacts.append(contact)
+    db_session.commit()
+    response = client.patch(
+        f"/contacts/{contact.id}", headers=auth_headers(user), json={"name": None}
+    )
+    assert response.status_code == 422
+
+
+def test_patch_contact_with_missing_id_returns_404(client, make_user, auth_headers):
+    user = make_user()
+    response = client.patch(
+        "/contacts/-1", json={"title": "Recruiter"}, headers=auth_headers(user)
+    )
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Contact not found"
+
+
+def test_patch_contact_without_token_returns_401(
+    client, make_user, make_application, db_session
+):
+    application = make_application(make_user())
+    contact = Contact(name="Jane Recruiter")
+    application.contacts.append(contact)
+    db_session.commit()
+    response = client.patch(f"/contacts/{contact.id}", json={"title": "Recruiter"})
+    assert response.status_code == 401
