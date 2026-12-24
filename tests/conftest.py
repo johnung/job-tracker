@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.db import engine, get_db
 from app.main import app
-from app.models import Application, Event, User
+from app.models import Application, Contact, Event, User
 from app.models.event import EventKind
 from app.security import create_access_token, hash_password
 
@@ -76,6 +76,19 @@ def make_application(db_session):
         return application
 
     return _make_application
+
+
+@pytest.fixture
+def make_contact(db_session):
+    """Factory: make_contact(application, name=..., **fields) -> persisted Contact."""
+
+    def _make_contact(application, name="Jane Recruiter", **fields):
+        contact = Contact(application_id=application.id, name=name, **fields)
+        db_session.add(contact)
+        db_session.commit()
+        return contact
+
+    return _make_contact
 
 
 @pytest.fixture

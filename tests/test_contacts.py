@@ -78,13 +78,11 @@ def test_create_contact_without_token_returns_401(client, make_user, make_applic
 
 
 def test_patch_contact_updates_sent_field_and_keeps_others(
-    client, make_user, make_application, db_session, auth_headers
+    client, make_user, make_application, make_contact, auth_headers
 ):
     user = make_user()
     application = make_application(user)
-    contact = Contact(name="Jane Recruiter", title="Recruiter")
-    application.contacts.append(contact)
-    db_session.commit()
+    contact = make_contact(application, title="Recruiter")
 
     response = client.patch(
         f"/contacts/{contact.id}",
@@ -98,14 +96,12 @@ def test_patch_contact_updates_sent_field_and_keeps_others(
 
 
 def test_patch_another_user_returns_404_and_keeps_contact(
-    client, make_user, auth_headers, make_application, db_session
+    client, make_user, auth_headers, make_application, make_contact, db_session
 ):
     user = make_user()
     other_user = make_user(email="other@email.com")
     other_application = make_application(other_user)
-    other_contact = Contact(name="Jane Recruiter", title="Other Recruiter")
-    other_application.contacts.append(other_contact)
-    db_session.commit()
+    other_contact = make_contact(other_application, title="Other Recruiter")
     response = client.patch(
         f"/contacts/{other_contact.id}",
         json={"title": "Recruiter"},
@@ -119,13 +115,11 @@ def test_patch_another_user_returns_404_and_keeps_contact(
 
 
 def test_patch_null_required_name_returns_422(
-    client, make_user, make_application, auth_headers, db_session
+    client, make_user, make_application, make_contact, auth_headers
 ):
     user = make_user()
     application = make_application(user)
-    contact = Contact(name="Jane Recruiter")
-    application.contacts.append(contact)
-    db_session.commit()
+    contact = make_contact(application)
     response = client.patch(
         f"/contacts/{contact.id}", headers=auth_headers(user), json={"name": None}
     )
@@ -142,24 +136,20 @@ def test_patch_contact_with_missing_id_returns_404(client, make_user, auth_heade
 
 
 def test_patch_contact_without_token_returns_401(
-    client, make_user, make_application, db_session
+    client, make_user, make_application, make_contact
 ):
     application = make_application(make_user())
-    contact = Contact(name="Jane Recruiter")
-    application.contacts.append(contact)
-    db_session.commit()
+    contact = make_contact(application)
     response = client.patch(f"/contacts/{contact.id}", json={"title": "Recruiter"})
     assert response.status_code == 401
 
 
 def test_delete_contact_returns_204(
-    client, make_user, make_application, db_session, auth_headers
+    client, make_user, make_application, make_contact, db_session, auth_headers
 ):
     user = make_user()
     application = make_application(user)
-    contact = Contact(name="Jane Recruiter")
-    application.contacts.append(contact)
-    db_session.commit()
+    contact = make_contact(application)
     contact_id = contact.id
 
     response = client.delete(f"/contacts/{contact_id}", headers=auth_headers(user))
@@ -169,14 +159,12 @@ def test_delete_contact_returns_204(
 
 
 def test_delete_other_user_contact_returns_404_and_keeps_contact(
-    client, make_user, make_application, db_session, auth_headers
+    client, make_user, make_application, make_contact, db_session, auth_headers
 ):
     user = make_user()
     other_user = make_user(email="other@email.com")
-    other_contact = Contact(name="Jane Recruiter")
     other_application = make_application(other_user)
-    other_application.contacts.append(other_contact)
-    db_session.commit()
+    other_contact = make_contact(other_application)
     other_contact_id = other_contact.id
 
     response = client.delete(
@@ -195,12 +183,10 @@ def test_delete_contact_with_missing_id_returns_404(client, make_user, auth_head
 
 
 def test_delete_contact_without_token_returns_401_and_keeps_contact(
-    client, make_user, make_application, db_session
+    client, make_user, make_application, make_contact, db_session
 ):
     application = make_application(make_user())
-    contact = Contact(name="Jane Recruiter")
-    application.contacts.append(contact)
-    db_session.commit()
+    contact = make_contact(application)
     contact_id = contact.id
 
     response = client.delete(f"/contacts/{contact_id}")
