@@ -12,6 +12,7 @@ It's a working tool for my job search and my hands-on project for production Pyt
 - **Login with JWT.** Passwords are hashed with Argon2, and every route except login needs a bearer token.
 - **Applications API.** Create, list (with a `?stage=` filter), view, partially update, and delete applications. Deleting one also removes its contacts and events.
 - **Contacts API.** Add, edit, and delete the people you've talked to for each application.
+- **Events API.** Log calls, emails, interviews and notes on an application's timeline. `stage_change` events are written only by the system: the API refuses to create them (422) or delete them (409).
 - **Automatic audit trail.** Creating an application or changing its stage writes a `stage_change` timeline event, so history lives in its own table, not just in a status field.
 - **Per-user data.** Every query is scoped to the logged-in user; another user's application returns a 404 (covered by tests).
 
@@ -73,7 +74,7 @@ I read every diff before committing; the rule is never to commit code I can't ex
 - [x] GitHub Actions CI (Ruff + Alembic drift check + pytest)
 - [x] Login with hashed passwords and JWT
 - [x] Applications CRUD, with stage-change events
-- [ ] Contacts and events routes
+- [x] Contacts and events routes
 - [ ] Search and a "needs follow-up" filter
 - [ ] Daily follow-up email for applications with no activity in 10+ days
 - [ ] Deploy to AWS (EC2 + RDS)

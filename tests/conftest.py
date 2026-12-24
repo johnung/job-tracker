@@ -1,10 +1,13 @@
+from datetime import date
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.db import engine, get_db
 from app.main import app
-from app.models import Application, User
+from app.models import Application, Event, User
+from app.models.event import EventKind
 from app.security import create_access_token, hash_password
 
 
@@ -73,3 +76,27 @@ def make_application(db_session):
         return application
 
     return _make_application
+
+
+@pytest.fixture
+def make_event(db_session):
+    """Factory: make_event(application, kind=..., occurred_on=..., **fields) -> persisted Event.
+
+    Inserts the row directly. Unlike POST /applications/{id}/events, it allows
+    kind=EventKind.STAGE_CHANGE, so tests can set up system-written events.
+    """
+
+    def _make_event(
+        application,
+        kind=EventKind.NOTE,
+        occurred_on=date(2026, 12, 1),
+        **fields,
+    ):
+        event = Event(
+            application_id=application.id, kind=kind, occurred_on=occurred_on, **fields
+        )
+        db_session.add(event)
+        db_session.commit()
+        return event
+
+    return _make_event

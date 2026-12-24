@@ -146,8 +146,8 @@ Four sessions of about 3 hours each. Each one ends with something that runs and 
 
 - [x] Login + JWT; password hashing
 - [x] Applications CRUD with stage-change events
-- [ ] Contacts and events routes
-- [ ] Tests for each route, including the other-user 404
+- [x] Contacts and events routes
+- [x] Tests for each route, including the other-user 404
 
 **Revised order (Dec 15, 2026): deployed and demoable first**
 
