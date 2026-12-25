@@ -33,6 +33,7 @@ v1 covers the basics of tracking applications, plus one thing a spreadsheet can'
 - Resume version tracking per application
 - Importing jobs from Dice/Indeed
 - AI features beyond v1.5 (RAG, vector DB, fine-tuning, auto-apply)
+- Hosting cost after AWS Free plan credits run out (~Jun 2027): EC2 + RDS is ~$24/mo. Options: stop it between demos, move to a ~$5/mo VPS with Postgres in Docker, or upgrade to a paid plan
 
 ## v1.5: AI features (after v1 + CI)
 
