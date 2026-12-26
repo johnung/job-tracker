@@ -1,0 +1,5 @@
+# Caddy gets a Let's Encrypt certificate for SITE_HOST automatically
+# and redirects http -> https. SITE_HOST comes from .env.prod.
+{$SITE_HOST} {
+	reverse_proxy app:8000
+}

@@ -1,0 +1,31 @@
+# Production stack for the EC2 server. Postgres lives in RDS, not here.
+# Run with: docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
+# (scripts/deploy.sh does this for you.)
+services:
+  app:
+    build: .
+    command: >
+      uvicorn app.main:app --host 0.0.0.0 --port 8000
+      --proxy-headers --forwarded-allow-ips=*
+    env_file: .env.prod
+    restart: unless-stopped
+    # No "ports:" on purpose: only Caddy can reach the app, over the compose network.
+
+  caddy:
+    image: caddy:2
+    environment:
+      SITE_HOST: ${SITE_HOST:?set SITE_HOST in .env.prod}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data       # TLS certificates; keep them across restarts
+      - caddy_config:/config
+    depends_on:
+      - app
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:

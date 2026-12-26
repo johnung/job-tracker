@@ -8,3 +8,4 @@ __pycache__
 .claude
 Dockerfile
 docker-compose.yml
+.env.prod
