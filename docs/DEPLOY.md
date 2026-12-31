@@ -7,7 +7,7 @@ Postgres 16 runs in RDS and is reachable only from the EC2 server.
 browser ──https──> EC2 (Caddy :443 ──> app :8000) ──5432, TLS──> RDS Postgres
 ```
 
-Region: `us-east-1`. Approximate cost: ~$24/month (EC2 t4g.micro ~$6, public IPv4 ~$3.65,
+Region: `us-east-2` (Ohio); keep every resource in the same region. Approximate cost: ~$24/month (EC2 t4g.micro ~$6, public IPv4 ~$3.65,
 RDS db.t4g.micro ~$11.70, storage ~$3).
 
 ## One-time setup
