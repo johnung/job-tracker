@@ -5,7 +5,9 @@
 A REST API for tracking my own job applications, built with Python and FastAPI.
 It's a working tool for my job search and my hands-on project for production Python backend work.
 
-**Status:** in progress. Auth and the core applications API are done; see [Roadmap](#roadmap).
+**Status:** in progress. The core API is done and deployed; see [Roadmap](#roadmap).
+
+**Live demo:** https://16-59-182-14.sslip.io/docs (interactive API docs; routes other than login need an account).
 
 ## What it does
 
@@ -52,6 +54,13 @@ docker compose exec app python -m app.cli create-user
 
 Then open http://localhost:8000/docs for the interactive API docs.
 
+## Deployment
+
+Runs on AWS: one EC2 instance (Docker Compose: FastAPI + [Caddy](https://caddyserver.com) for automatic HTTPS) and a private RDS PostgreSQL 16 database that only the EC2 instance's security group can reach.
+Secrets live in an env file on the server, never in the repo.
+`scripts/deploy.sh` pulls, builds, runs migrations *before* restarting the app, and fails if `/health` doesn't respond.
+Step-by-step runbook: [docs/DEPLOY.md](docs/DEPLOY.md).
+
 ## Tests
 
 ```bash
@@ -77,7 +86,7 @@ I read every diff before committing; the rule is never to commit code I can't ex
 - [x] Contacts and events routes
 - [ ] Search and a "needs follow-up" filter
 - [ ] Daily follow-up email for applications with no activity in 10+ days
-- [ ] Deploy to AWS (EC2 + RDS)
+- [x] Deploy to AWS (EC2 + RDS)
 
 **v1.5: AI features**
 - [ ] Posting analyzer: paste a job posting, get validated structured JSON from an LLM

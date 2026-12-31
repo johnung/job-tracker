@@ -154,7 +154,7 @@ Four sessions of about 3 hours each. Each one ends with something that runs and 
 
 Finish the core API above, then:
 
-1. [ ] Deploy to EC2 + RDS; secrets in environment variables, not the repo
+1. [x] Deploy to EC2 + RDS; secrets in environment variables, not the repo
 2. [ ] `?q=` search and `?needs_follow_up=true` filter
 3. [ ] Posting analyzer (v1.5 item 1), moved ahead of the email and UI
 4. [ ] Follow-up job + SES email + job\_runs + idempotency test
